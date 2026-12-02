@@ -346,7 +346,17 @@ app.delete('/api/tasks/:id', requireAuth, async (req, res) => {
         });
     }
 });
-
+// API information endpoint
+app.get('/api/info', (req, res) => {
+    res.json({
+        name: 'Task Management API',
+        version: '1.1.0',
+        status: 'Online',
+        environment: process.env.NODE_ENV,
+        deployment: 'Render',
+        message: 'Automatic deployment successful'
+    });
+});
 // Error handling middleware
 app.use((err, req, res, next) => {
     console.error('Unhandled error:', err);
