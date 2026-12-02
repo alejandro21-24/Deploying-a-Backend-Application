@@ -1,10 +1,13 @@
-const { Sequelize, DataTypes } = require('sequelize');
+
 require('dotenv').config();
+
+const { Sequelize, DataTypes } = require('sequelize');
+const path = require('path');
 
 // Initialize database connection
 const db = new Sequelize({
     dialect: 'sqlite',
-    storage: `database/${process.env.DB_NAME}` || 'tasks.db',
+    storage: path.join(__dirname, process.env.DB_NAME || 'tasks.db'),
     logging: false
 });
 
@@ -64,16 +67,21 @@ async function initializeDatabase() {
     try {
         await db.authenticate();
         console.log('Database connection established successfully.');
-        
+
         await db.sync({ force: false });
         console.log('Database synchronized successfully.');
-        
+
     } catch (error) {
         console.error('Unable to connect to database:', error);
+        process.exitCode = 1;
+    } finally {
+        await db.close();
     }
 }
 
-initializeDatabase();
+if (require.main === module) {
+    initializeDatabase();
+}
 
 module.exports = {
     db,
